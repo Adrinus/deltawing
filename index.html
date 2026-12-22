@@ -79,6 +79,10 @@ details[open]{min-width:0;max-height:calc(100vh - 40px);max-height:calc(100dvh -
  #touch:not([hidden]){z-index:4}
  #flare:not([hidden]){z-index:5}
 }
+#cameraTools{display:flex;gap:6px;position:fixed;right:max(20px,var(--right));top:calc(max(20px,var(--top)) + 49px);z-index:4}#cameraTools button{background:#163238cf;color:white;font-size:10px;letter-spacing:.06em;padding:12px 15px;touch-action:manipulation}
+details[open] ~ #cameraTools{display:none}
+@media(max-width:800px),(max-height:540px),(any-pointer:coarse){#cameraTools{right:var(--right);top:calc(var(--top) + 48px)}#cameraTools button{padding:12px 8px}}
+@media(any-pointer:coarse){#cameraTools #view{display:none}}
 </style>
 <header><small>Alder Valley &nbsp; / &nbsp; South Ridge</small><h1>Delta Wing</h1></header>
 <footer><div id="guide">Drag to fly &nbsp; · &nbsp; Left / right to bank <br>Up to dive &nbsp; · &nbsp; Down to pull up</div><div id="brief"></div><button>Space &nbsp; · &nbsp; Launch</button><p>A / D &nbsp; Shift weight &nbsp; | &nbsp; W / S &nbsp; Pull in / Push out &nbsp; | &nbsp; Shift &nbsp; Fine input &nbsp; | &nbsp; F &nbsp; Flare<br>C &nbsp; View &nbsp; | &nbsp; Q / E &nbsp; Look &nbsp; | &nbsp; V &nbsp; Vario &nbsp; | &nbsp; P &nbsp; Pause &nbsp; | &nbsp; R &nbsp; Reset</p></footer>
@@ -95,6 +99,7 @@ details[open]{min-width:0;max-height:calc(100vh - 40px);max-height:calc(100dvh -
 <label>Hook-in mass<select id="mass"><option>85 kg</option><option>70 kg</option><option>105 kg</option></select></label>
 <label>Units<select id="units"><option>Metric</option><option>US</option></select></label>
 <button id="restart" type="button">Reset flight</button><button id="install" hidden>Install Delta Wing</button></details>
+<div id="cameraTools"><button type="button" id="view" title="Switch camera (C)" hidden>View</button><button type="button" id="screen" title="Toggle fullscreen (Enter)" hidden>Fullscreen</button></div>
 <div id="stick" hidden><i></i></div>
 <button id="flare" data-key="KeyF" hidden>Flare</button>
 <div id="touch" hidden>
@@ -383,7 +388,7 @@ function state(s){
  $('#guide').hidden=s!=='ready'
 
  if(s!=='fly'&&windGain)windGain.gain.setTargetAtTime(0,audio.currentTime,.05)
- mode=s;$("#flare").hidden=$("#touch").hidden=s!=="fly";
+ mode=s;$("#view").hidden=$("#flare").hidden=$("#touch").hidden=s!=="fly";
  $('#brief').textContent=s==='ready'?['Ridge departure','Landing practice','Thermal entry'][site.selectedIndex]+'   /   '+(model.selectedIndex?'Manual pitch':'Flex wing')+'   /   '+['Valley breeze','Still air','Active thermals'][weather.selectedIndex]:reason+'   '+Math.floor(clock/60)+'m '+Math.floor(clock%60)+'s   /   '+(travel/1000).toFixed(2)+' km   /   Peak '+(peak*3.6).toFixed(0)+' km/h'
  header.hidden=s!=='ready';footer.hidden=s==='fly';hud.hidden=s==='ready'&&!$('input').checked
  button.textContent={ready:'Space  ·  Launch',pause:'Space  ·  Resume',land:'Landed  ·  Fly again',water:'Splash  ·  Fly again',edge:'Valley boundary  ·  Restart',rough:'Crashed  ·  Retry'}[s]||''
@@ -409,7 +414,35 @@ for(const control of [model,weather,site,mass,units])control.onchange=()=>{
 function action(){windSound();if(mode==='fly')state('pause');else if(mode==='pause'||mode==='ready')state('fly');else reset()}
 button.onclick=()=>{button.blur();action()}
 $('input').onchange=()=>state(mode)
+$('#view').onclick=()=>{ $('#view').blur();if(mode==='fly')first=!first }
+const screenButton=$('#screen'),root=document.documentElement
+const canExpand=(document.fullscreenEnabled && root.requestFullscreen)||(document.webkitFullscreenEnabled && root.webkitRequestFullscreen)
+function refreshScreen(){
+ const active=!!(document.fullscreenElement||document.webkitFullscreenElement)
+ screenButton.hidden=!canExpand
+ screenButton.textContent=active?'Exit fullscreen':'Fullscreen'
+ screenButton.setAttribute('aria-pressed',String(active))
+}
+async function toggleScreen(){
+ screenButton.blur()
+ try{
+  if(document.fullscreenElement||document.webkitFullscreenElement)
+   await (document.exitFullscreen||document.webkitExitFullscreen).call(document)
+  else await (root.requestFullscreen||root.webkitRequestFullscreen).call(root)
+ }catch{
+  screenButton.textContent='Unavailable'
+  setTimeout(refreshScreen,2000)
+ }
+}
+screenButton.onclick=toggleScreen
+for(const name of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(name,()=>{
+ refreshScreen();requestAnimationFrame(()=>{endDrag();resize()})
+})
+refreshScreen()
 onkeydown=e=>{
+ if(e.code==='Enter'&&canExpand&&!e.target.closest('button,select,input,summary')){
+  e.preventDefault();if(!e.repeat)toggleScreen();return
+ }
  if(e.target.tagName==='SELECT'||(e.target.tagName==='SUMMARY'&&e.code==='Space'))return
  if(e.code==='Space')e.preventDefault()
  if(e.repeat)return
