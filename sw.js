@@ -1,6 +1,6 @@
 const root=self.registration.scope
 const prefix='delta-wing:'+root+':'
-const version=prefix+'1'
+const version=prefix+'2'
 const files=['index.html','three.js','manifest.webmanifest','icon-192.png','icon-512.png','icon-180.png'].map(f=>new URL(f,root).href)
 self.addEventListener('install',e=>e.waitUntil(caches.open(version).then(c=>c.addAll(files))))
 self.addEventListener('activate',e=>e.waitUntil((async()=>{

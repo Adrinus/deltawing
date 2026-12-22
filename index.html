@@ -27,8 +27,8 @@ footer p{font-size:13px;line-height:1.8}footer{bottom:3%}
 @media(max-width:760px){header{top:16%}#hud{font-size:10px;left:6px;top:6px;padding:8px}#hud b{font-size:14px}details{top:6px;right:6px}}
 #touch,#install[hidden]{display:none}
 #install{display:block;margin:12px auto;padding:10px 15px}
-@media(pointer:coarse){
- body{touch-action:none;user-select:none}
+@media(any-pointer:coarse){
+ body{user-select:none;-webkit-user-select:none}
  details[open]{touch-action:pan-y;z-index:5}
  footer p{display:none}
  #touch:not([hidden]){display:flex;position:fixed;bottom:max(12px,env(safe-area-inset-bottom));left:3%;right:3%;justify-content:space-between;align-items:end;pointer-events:none}
@@ -38,9 +38,50 @@ footer p{font-size:13px;line-height:1.8}footer{bottom:3%}
  #hud{font-size:10px;line-height:1.25;top:8px;left:8px}
  #hud b{font-size:13px}
 }
+canvas{touch-action:none;-webkit-touch-callout:none}
+#guide{margin:0 auto 10px;width:fit-content;border-radius:12px;padding:7px 14px;background:#102a31b8;font:500 13px/1.5 system-ui}
+#stick{position:fixed;pointer-events:none;z-index:3;border:1px solid #ffffffa0;border-radius:50%;background:#112e382b;transform:translate(-50%,-50%)}
+#stick i{position:absolute;left:50%;top:50%;width:30px;height:30px;border-radius:50%;background:#fff9e7da;box-shadow:0 2px 8px #16323866;margin:-15px}
+body{--top:max(9px,env(safe-area-inset-top));--left:max(10px,env(safe-area-inset-left));--right:max(10px,env(safe-area-inset-right));--bottom:max(10px,env(safe-area-inset-bottom))}
+details{z-index:6;max-width:calc(100vw - var(--left) - var(--right));box-sizing:border-box}
+details[open]{min-width:0;max-height:calc(100vh - 40px);max-height:calc(100dvh - var(--top) - var(--bottom) - 18px);overscroll-behavior:contain}
+#touch:not([hidden]){left:var(--left);right:var(--right);bottom:var(--bottom)}
+@media(max-width:800px),(max-height:540px),(any-pointer:coarse){
+ #hud{top:var(--top);left:var(--left);font:11px/1.32 monospace;padding:8px;border-radius:10px}
+ #hud b{font-size:14px}
+ details{top:var(--top);right:var(--right)}
+ summary{font-size:10px;padding:13px 12px;letter-spacing:.06em}
+ header{top:17%}h1{font-size:clamp(40px,11vw,76px)}
+ footer{bottom:var(--bottom)}footer p{display:none}
+ #brief{font-size:12px;margin:0 10px 8px}
+ #touch button{min-width:48px;min-height:44px;padding:10px 7px}
+ #guide{font-size:12px}
+ details[open] select{font-size:16px;min-width:0;max-width:56%}
+ details[open] label{gap:8px;align-items:center}
+}
+@media(max-height:450px){
+ header{top:7%}h1{font-size:40px;margin:3px}header small{font-size:10px}
+ #guide br{display:none}
+ #guide{padding:4px 10px;margin-bottom:4px}footer button{padding:11px 22px}
+ #hud{font-size:10px}#hud b{font-size:12px}
+ #brief{max-width:62%;margin:0 auto 5px}
+}
+@media(max-width:420px){summary{font-size:0}summary:after{content:"Settings";font-size:10px}}
+#flare:not([hidden]){
+ display:block;position:fixed;right:var(--right);bottom:var(--bottom);z-index:4;
+ color:#192e32;background:#ffc866;min-width:100px;min-height:48px;
+ padding:12px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none
+}
+#flare:active{background:#ff854c;transform:scale(.96)}
+@media(any-pointer:coarse){
+ #touch section:last-child button:first-child{grid-column:1/-1}
+ #touch section:last-child{margin-bottom:56px}
+ #touch:not([hidden]){z-index:4}
+ #flare:not([hidden]){z-index:5}
+}
 </style>
 <header><small>Alder Valley &nbsp; / &nbsp; South Ridge</small><h1>Delta Wing</h1></header>
-<footer><div id="brief"></div><button>Space &nbsp; · &nbsp; Launch</button><p>A / D &nbsp; Shift weight &nbsp; | &nbsp; W / S &nbsp; Pull in / Push out &nbsp; | &nbsp; Shift &nbsp; Fine input &nbsp; | &nbsp; F &nbsp; Flare<br>C &nbsp; View &nbsp; | &nbsp; Q / E &nbsp; Look &nbsp; | &nbsp; V &nbsp; Vario &nbsp; | &nbsp; P &nbsp; Pause &nbsp; | &nbsp; R &nbsp; Reset</p></footer>
+<footer><div id="guide">Drag to fly &nbsp; · &nbsp; Left / right to bank <br>Up to dive &nbsp; · &nbsp; Down to pull up</div><div id="brief"></div><button>Space &nbsp; · &nbsp; Launch</button><p>A / D &nbsp; Shift weight &nbsp; | &nbsp; W / S &nbsp; Pull in / Push out &nbsp; | &nbsp; Shift &nbsp; Fine input &nbsp; | &nbsp; F &nbsp; Flare<br>C &nbsp; View &nbsp; | &nbsp; Q / E &nbsp; Look &nbsp; | &nbsp; V &nbsp; Vario &nbsp; | &nbsp; P &nbsp; Pause &nbsp; | &nbsp; R &nbsp; Reset</p></footer>
 <div id="hud" hidden></div>
 <details><summary>⚙ &nbsp; Graphics</summary>
 <label>Visual quality<select id="quality"><option>Lightweight</option><option>High</option><option>Ultra</option></select></label>
@@ -53,11 +94,13 @@ footer p{font-size:13px;line-height:1.8}footer{bottom:3%}
 <label>Start on reset<select id="site"><option>South Ridge</option><option>Final approach</option><option>Thermal entry</option></select></label>
 <label>Hook-in mass<select id="mass"><option>85 kg</option><option>70 kg</option><option>105 kg</option></select></label>
 <label>Units<select id="units"><option>Metric</option><option>US</option></select></label>
-<button id="install" hidden>Install Delta Wing</button></details>
+<button id="restart" type="button">Reset flight</button><button id="install" hidden>Install Delta Wing</button></details>
+<div id="stick" hidden><i></i></div>
+<button id="flare" data-key="KeyF" hidden>Flare</button>
 <div id="touch" hidden>
 <section><button data-key="KeyP">Pause</button><button data-key="KeyC">View</button>
 <button data-key="KeyA">Left</button><button data-key="KeyD">Right</button></section>
-<section><button data-key="ShiftLeft">Fine</button><button data-key="KeyF">Flare</button>
+<section><button data-key="ShiftLeft">Fine</button>
 <button data-key="KeyW">Pull in</button><button data-key="KeyS">Push out</button></section>
 </div>
 <script src="three.js"></script>
@@ -307,12 +350,44 @@ $('#wind').onchange=windSound
 let mode,first,yaw,bank,speed,pitch,lift,agl,fps=0
 const model=$('#model'),weather=$('#weather'),site=$('#site'),mass=$('#mass'),units=$('#units')
 let vario,load,ias,windX,windZ,climbAir,look,flare,peak,travel,reason,nextTone=0,stickX=0,stickY=0
+const surface=renderer.domElement,stick=$('#stick')
+let dragId=null,dragX=0,dragY=0,originX,originY,radius
+function endDrag(){
+ const id=dragId
+ dragId=null;dragX=dragY=0;stick.hidden=true
+ if(id!==null&&surface.hasPointerCapture(id))surface.releasePointerCapture(id)
+}
+surface.onpointerdown=e=>{
+ if(mode!=='fly'||e.button!==0||dragId!==null)return
+ e.preventDefault()
+ dragId=e.pointerId;surface.setPointerCapture(dragId)
+ radius=clamp(min(innerWidth,innerHeight)*.18,52,115)
+ originX=e.clientX;originY=e.clientY
+ Object.assign(stick.style,{left:originX+'px',top:originY+'px',width:2*radius+'px',height:2*radius+'px'})
+ $('#stick i').style.transform='none';stick.hidden=false
+}
+surface.onpointermove=e=>{
+ if(e.pointerId!==dragId)return
+ const dx=(e.clientX-originX)/radius,dy=(e.clientY-originY)/radius
+ const axis=v=>Math.sign(v)*clamp((abs(v)-.055)/.945)**1.35
+ dragX=axis(dx);dragY=axis(dy)
+ const scale=radius/max(1,Math.hypot(dx,dy))
+ $('#stick i').style.transform='translate('+dx*scale+'px,'+dy*scale+'px)'
+}
+surface.onpointerup=surface.onpointercancel=surface.onlostpointercapture=e=>{if(e.pointerId===dragId)endDrag()}
+surface.oncontextmenu=e=>e.preventDefault()
+onresize=()=>{endDrag();resize()}
+$('details').ontoggle=()=>{if($('details').open&&mode==='fly')state('pause')}
 function state(s){
+ if(s!=='fly'){endDrag();keys.clear()}else $('details').open=false
+ $('#guide').hidden=s!=='ready'
+
  if(s!=='fly'&&windGain)windGain.gain.setTargetAtTime(0,audio.currentTime,.05)
- mode=s;$("#touch").hidden=s!=="fly";
+ mode=s;$("#flare").hidden=$("#touch").hidden=s!=="fly";
  $('#brief').textContent=s==='ready'?['Ridge departure','Landing practice','Thermal entry'][site.selectedIndex]+'   /   '+(model.selectedIndex?'Manual pitch':'Flex wing')+'   /   '+['Valley breeze','Still air','Active thermals'][weather.selectedIndex]:reason+'   '+Math.floor(clock/60)+'m '+Math.floor(clock%60)+'s   /   '+(travel/1000).toFixed(2)+' km   /   Peak '+(peak*3.6).toFixed(0)+' km/h'
  header.hidden=s!=='ready';footer.hidden=s==='fly';hud.hidden=s==='ready'&&!$('input').checked
  button.textContent={ready:'Space  ·  Launch',pause:'Space  ·  Resume',land:'Landed  ·  Fly again',water:'Splash  ·  Fly again',edge:'Valley boundary  ·  Restart',rough:'Crashed  ·  Retry'}[s]||''
+ if(navigator.maxTouchPoints)button.textContent=button.textContent.replace(/^Space[^A-Za-z]+/,'')
 }
 function reset(){
  shift=clock=rollRate=bar=chasePitch=chaseYaw=0;gamma=-.093;coefficient=1;stalled=false
@@ -325,6 +400,8 @@ function reset(){
  keys.clear();state('ready')
 }
 reset()
+$('#restart').onclick=()=>{$('details').open=false;reset()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='fly')state('pause')})
 for(const control of [model,weather,site,mass,units])control.onchange=()=>{
  control.blur()
  if(mode==='ready')reset()
@@ -376,8 +453,8 @@ function fly(dt){
  const p=wing.position,g=9.81
  clock+=dt
  const t=clock,fine=(keys.has('ShiftLeft')||keys.has('ShiftRight')) ? .32 : 1
- const roll=clamp((keys.has('KeyD')-keys.has('KeyA'))*fine+stickX,-1,1)
- const pull=clamp((keys.has('KeyS')-keys.has('KeyW'))*fine+stickY,-1,1)
+ const roll=clamp((keys.has('KeyD')-keys.has('KeyA'))*fine+stickX+dragX*fine,-1,1)
+ const pull=clamp((keys.has('KeyS')-keys.has('KeyW'))*fine+stickY+dragY*fine,-1,1)
  const gust=air(p),rising=climbAir,breeze=windX
  const kg=26.8+[85,70,105][mass.selectedIndex]
  const density=1.225*exp(-max(0,p.y)/9700)
@@ -391,13 +468,16 @@ function fly(dt){
  shift+=(roll-shift)*(1-exp(-dt*6))
  const authority=clamp(ias/12,.38,1.35)*(1-.58*buffet)*(stalled?.32:1)
  rollRate+=dt*(2.6*authority*shift-3.2*rollRate+torque)
- const limit=1.36
+ // A vertical wing has no lift component supporting the glider.
+ const limit=PI/2
  bank=clamp(bank+rollRate*dt,-limit,limit)
  if(abs(bank)>=limit && bank*rollRate>0)rollRate=0
  // Neutral pitch seeks trim through lift coefficient, never a fixed pitch angle.
  const manual=model.selectedIndex===1
  const demand=cos(gamma)+bar*(bar>0?1.38:.86)+.025*gust
- const cmd=manual?demand/q:1.32+bar*(bar>0?.88:1.02)-.86*(gamma+.093)*(1-.83*max(0,-bar))+.045*gust
+ // As the wing rolls onto its side, pitch trim cannot arrest the descent.
+ const upright=cos(bank)
+ const cmd=manual?demand/q:1.32+bar*(bar>0?.88:1.02)-.86*upright*(gamma+.093)*(1-.83*max(0,-bar))+.045*gust
  // Limit rapid changes of incidence when dynamic pressure is high.
  const target=manual?cmd+flare*1.33:min(cmd+flare*1.33,(1.42+.78*max(0,bar)+flare)/q)
 
@@ -409,10 +489,10 @@ function fly(dt){
  const groundEffect=1-.33*exp(-max(0,agl-1.85)/2.1)
  const drag=g*q*(.039+.041*coefficient**2*groundEffect+(stalled?.17:0)+.39*flare+.009*abs(shift))
  // Brief adverse yaw while the wing rolls into a turn.
- const turn=normal*sin(bank)/max(4,speed*cos(gamma))-.105*rollRate
+ const turn=normal*sin(bank)/max(4,speed*cos(gamma),speed*.55)-.105*rollRate
  yaw+=turn*dt
  speed=max(4,speed-dt*(drag+g*sin(gamma)))
- gamma=clamp(gamma+dt*(normal*cos(bank)-g*cos(gamma))/speed,-1.32,1.18)
+ gamma=clamp(gamma+dt*(normal*upright-g*cos(gamma))/speed,-1.52,1.18)
  pitch=gamma+.095+.15*(coefficient-1)+.008*gust+.014*buffet*sin(29*t)
  lift=speed*sin(gamma)+rising
  const vx=sin(yaw)*speed*cos(gamma)+breeze,vz=windZ-cos(yaw)*speed*cos(gamma)
@@ -447,9 +527,19 @@ function fly(dt){
 function instruments(){
  const us=units.selectedIndex===1,dist=us?3.28084:1,spd=us?2.23694:3.6
  const round=Math.round,heading=(round(yaw*180/PI)%360+360)%360
- const warning=ias*3.6>85?'OVERSPEED':stalled?'STALL':coefficient>1.63?'BUFFET':ias*3.6>74?'HIGH SPEED':flare>.2?'FLARE':''
+ const warning=abs(bank)>1.22?'STEEP BANK':ias*3.6>85?'OVERSPEED':stalled?'STALL':coefficient>1.63?'BUFFET':ias*3.6>74?'HIGH SPEED':flare>.2?'FLARE':''
  const bearing=(Math.atan2(-300-wing.position.x,1550+wing.position.z)*180/PI-heading+540)%360-180
  const range=Math.hypot(wing.position.x+300,wing.position.z+1550)
+ const compact=innerWidth<760||innerHeight<520
+ if(compact&&mode!=='ready'){
+  hud.innerHTML=[
+   '<b>'+round(ias*spd)+'</b> '+(us?'mph':'km/h')+'   <b>'+round(agl*dist)+'</b> '+(us?'ft':'m')+' AGL',
+   (vario>=0?'+':'')+(us?round(vario*197):vario.toFixed(1))+(us?' fpm':' m/s')+'   BANK '+round(bank*180/PI)+'°',
+   'LZ '+round(range*dist)+(us?'ft':'m')+' '+(bearing<0?'L':'R')+round(abs(bearing))+'°',
+   '<strong>'+warning+'</strong>'+($('input').checked?' '+fps+' FPS':'')
+  ].join('\n').trim()
+  return
+ }
  hud.innerHTML=mode==='ready'?fps+' FPS':[
   '<b>'+round(ias*spd)+'</b> IAS   <b>'+round(groundSpeed*spd)+'</b> GS  '+(us?'mph':'km/h'),
   '<b>'+round(agl*dist)+'</b> AGL  '+round(wing.position.y*dist)+' MSL '+(us?'ft':'m'),
@@ -650,7 +740,7 @@ function draw(now){
  frame.position.set(-.33*shift,.045*bar,-.19*bar-.13*flare)
  frame.rotation.y=look
  const p=wing.position,angle=first?yaw:chaseYaw,tilt=first?pitch-.105:-.25+chasePitch*.72
- const low=clamp(1-agl/80),back=12-2.5*low,above=4.7-2.65*low
+ const low=clamp(1-agl/80),back=max(12-2.5*low,8.9/cam.aspect),above=4.7-2.65*low
  const distance=first?1:-back*cos(chasePitch*.72)-above*sin(chasePitch*.72)
  cam.position.copy(p).addScaledVector(new V(sin(angle),0,-cos(angle)),distance)
  cam.position.y+=first?-1.1:above*cos(chasePitch*.72)-back*sin(chasePitch*.72)
@@ -689,7 +779,7 @@ function draw(now){
 requestAnimationFrame(draw)
 </script>
 <script>
-for(const el of document.querySelectorAll('#touch button')){
+for(const el of document.querySelectorAll('#touch button, #flare')){
  const code=el.dataset.key
  el.onpointerdown=e=>{
   e.preventDefault()
