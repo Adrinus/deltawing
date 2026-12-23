@@ -802,48 +802,70 @@ for(let i=-20;i<=20;i++){
  for(let j=0;j<=n;j++)sailSamples.push(new T.Vector3(...sailPoint(i<0?-1:1,t,j/n)))
 }
 const treeRotation=new T.Euler(),treePose=new T.Quaternion(),treeProbe=new T.Vector3()
-function treeStrike(p,feet){
- let prepared=false
- // 5 m wing radius plus the largest crown (7.62 m) and contact margin.
- for(let ix=Math.floor((p.x-14)/32);ix<=Math.floor((p.x+14)/32);ix++)
- for(let iz=Math.floor((p.z-14)/32);iz<=Math.floor((p.z+14)/32);iz++){
+// Test against the actual convex faces in each tree instance's local space.
+function treePlanes(g){
+ const planes=[],pos=g.attributes.position
+ const vertex=i=>new T.Vector3().fromBufferAttribute(pos,g.index?g.index.getX(i):i)
+ for(let i=0;i<(g.index||pos).count;i+=3){
+  const a=vertex(i),b=vertex(i+1),c=vertex(i+2)
+  const n=b.sub(a).cross(c.sub(a))
+  if(n.lengthSq()<1e-12)continue
+  n.normalize()
+  planes.push([n.x,n.y,n.z,n.dot(a)])
+ }
+ return planes
+}
+let crownMesh,crownLayers,crownPlanes
+const treeInverse=new T.Matrix4(),treeLocal=new T.Vector3()
+function treeStrike(p){
+ let probes
+ function prepare(){
+  treePose.setFromEuler(treeRotation.set(pitch,-yaw,-bank,'YXZ'))
+  probes=sailSamples.map(v=>v.clone().applyQuaternion(treePose).add(p))
+  const l=landing,x=shift*.34,z=bar*.29
+  function line(a,b,n){
+   const start=new T.Vector3(...a),end=new T.Vector3(...b)
+   for(let i=0;i<=n;i++)probes.push(start.clone().lerp(end,i/n).applyQuaternion(treePose).add(p))
+  }
+  const hip=[x,-1.34-l*.08,.31+z-l*.31]
+  line([x,-1.115+.51*l,-.59+z+.38*l],hip,7)
+  for(const side of [-1,1]){
+   line(hip,[x+side*.13,-1.48-.86*l,.31+z-l*.31+.92*(1-l)],7)
+   line([0,.38,0],[side,-1.8,-.4],12)
+  }
+  line([-1,-1.8,-.4],[1,-1.8,-.4],12)
+ }
+ for(let ix=Math.floor((p.x-16)/32);ix<=Math.floor((p.x+16)/32);ix++)
+ for(let iz=Math.floor((p.z-16)/32);iz<=Math.floor((p.z+16)/32);iz++){
   const cell=obstacles.get(ix+1000*iz)
   if(!cell)continue
   for(const ob of cell){
    if(ob.kind!=='Tree'||p.y>ob.y+ob.h*1.13+5.5||p.y<ob.y-8)continue
-   const dx=p.x-ob.x,dz=p.z-ob.z
-   if(dx*dx+dz*dz>(ob.r*(tier?1:1.415)+5.5)**2)continue
-   function touches(x,y,z,pad){
-    const t=(y-ob.y)/ob.h,d2=(x-ob.x)**2+(z-ob.z)**2
-    if(!tier){
-     const base=ob.y-2
-     if(y<base-pad||y>ob.y+ob.h+pad)return false
-     const scale=georgia&&t<.58?(y-base)/(.58*ob.h+2):(1-t)/(georgia?.42:1+2/ob.h)
-     const r=ob.r*clamp(scale)
-     return z-ob.z>=-r-pad&&2*abs(x-ob.x)+z-ob.z<=r+2.236*pad
-    }
-    if(t<-.15||t>1.13+pad/ob.h)return false
-    if(t<.4&&d2<(ob.r*.095+pad)**2)return true
-    let radius=0
-    if(georgia){
-     const q=(t-.61)/(.52+pad/ob.h)
-     if(abs(q)>1)return false
-     radius=ob.r*Math.sqrt(1-q*q)
-    }else{
-     const count=tier===2?4:2
-     for(let j=0;j<count;j++){
-      const k=j/(count-1),f=(.64+.36*k-t)/(.54-.19*k)
-      if(f>=-.015&&f<=1.015)radius=max(radius,ob.r*(1-.58*k)*clamp(f))
-     }
-     if(!radius)return false
-    }
-    return d2<=(radius+pad)**2
+   const dx=p.x-ob.x,dz=p.z-ob.z,simple=trees.visible||!crownMesh
+   if(dx*dx+dz*dz>(ob.r*(simple?1.415:1)+5.2)**2)continue
+   if(!probes)prepare()
+   for(const v of probes){
+    const x=v.x-ob.x,y=v.y-ob.y,z=v.z-ob.z,t=y/ob.h
+    if(simple){
+     if(y< -2||t>1)continue
+     const r=ob.r*(georgia&&t<.58?(y+2)/(.58*ob.h+2):(1-t)/(georgia?.42:1+2/ob.h))
+     if(z>=-r&&2*abs(x)+z<=r)return true
+    }else if(t>=-.145&&t<=.385&&x*x+z*z<(ob.r*.095*(1-.35*(t+.145)/.53))**2)return true
    }
-   for(let j=0;j<=8;j++)if(touches(p.x,p.y-.18-(feet-.36)*j/8,p.z,.23))return true
-   if(!prepared){treePose.setFromEuler(treeRotation.set(pitch,-yaw,-bank,'YXZ'));prepared=true}
-   for(const sample of sailSamples){
-    const v=treeProbe.copy(sample).applyQuaternion(treePose).add(p)
-    if(touches(v.x,v.y,v.z,.19))return true
+   if(simple)continue
+   for(let layer=0;layer<crownLayers;layer++){
+    crownMesh.getMatrixAt(ob.treeIndex*crownLayers+layer,treeInverse)
+    treeInverse.invert()
+    for(const v of probes){
+     const {x,y,z}=treeLocal.copy(v).applyMatrix4(treeInverse)
+     if(abs(x)>1||abs(z)>1||abs(y)>(georgia?1:.5))continue
+     // Allow a shallow brush through the outermost leaves.
+     let inside=true
+     for(const [a,b,c,d] of crownPlanes){
+      if(a*x+b*y+c*z>d-.025){inside=false;break}
+     }
+     if(inside)return true
+    }
    }
   }
  }
@@ -1293,7 +1315,7 @@ function runOut(dt){
  groundSpeed=max(0,groundSpeed-2.7*dt)
  speed=ias=Math.hypot(runX*groundSpeed-windX,runZ*groundSpeed-windZ)
  const y=groundY(p.x,p.z)
- if(treeStrike(p,2.42)){running=false;reason="Tree strike";return state("rough")}
+ if(treeStrike(p)){running=false;reason="Tree strike";return state("rough")}
  for(const side of [-1,-.5,0,.5,1]){
   const x=p.x+side*4.8*cos(yaw),z=p.z+side*4.8*sin(yaw)
   if((reason=buildingStrike(x,z,y))){running=false;return state("rough")}
@@ -1388,7 +1410,7 @@ function fly(dt){
  let floor=groundY(p.x,p.z);agl=p.y-max(georgia&&!dem?181:0,floor)
  const feet=1.85+.57*landing
  if(agl<38){
-  if(treeStrike(p,feet)){reason="Tree strike";return state("rough")}
+  if(treeStrike(p)){reason="Tree strike";return state("rough")}
   for(let side of [0,-1,1,-.5,.5]){
    const offset=4.8*side, x=p.x+cos(yaw)*cos(bank)*offset,z=p.z+sin(yaw)*cos(bank)*offset
    const y=p.y-offset*sin(bank)-(side===0?feet:0)
@@ -1563,7 +1585,7 @@ function populate(){
  const woods=[],village=[]
  for(const cell of obstacles.values()){
   for(const ob of cell){
-   if(ob.kind==='Tree')woods.push(ob)
+   if(ob.kind==='Tree'){ob.treeIndex=woods.length;woods.push(ob)}
    else if(ob.kind==='Roof')village.push(ob)
   }
  }
@@ -1582,12 +1604,15 @@ function populate(){
   const {x,y,z,r,h}=woods[i];return [x,y+h*.12,z,r*.095,h*.53,r*.095,0x654831]
  })
  const layers=georgia?1:tier===2?4:2
- instances(fleckedCrown(georgia?new T.IcosahedronGeometry(1,tier===2?1:0):new T.ConeGeometry(1,1,tier===2?8:6)),woods.length*layers,i=>{
+ crownLayers=layers
+ crownMesh=instances(fleckedCrown(georgia?new T.IcosahedronGeometry(1,tier===2?1:0):new T.ConeGeometry(1,1,tier===2?8:6)),woods.length*layers,i=>{
   const j=Math.floor(i/layers),k=georgia?0:i%layers/(layers-1),{x,y,z,r,h}=woods[j]
   if(georgia)return [x,y+h*.61,z,r,h*.52,r,[0x49783e,0x739743,0x83903c,0x436e32,0x998033,0x387144,0x557c42][j%7],j]
   const w=r*(1-.58*k),len=h*(.54-.19*k)
   return [x,y+h*(.64+.36*k)-len*.5,z,w,len,w,(k>.6?[0x327451,0x538941,0x377a66,0x488355]:[0x235842,0x366538,0x1f5849,0x28563a])[j%4],j*2.4+k]
- }).name='canopies'
+ })
+ crownMesh.name='canopies'
+ crownPlanes=treePlanes(crownMesh.geometry)
  const parts=[[3.6,6.4,1,.83,2.7,.84,0x995a41],[3.6,7.8,1,1.05,.24,1,0x614035]]
  for(let side of [-1,1]){
   parts.push([0,1,side*4.04,1.35,2.4,.12,0x614339])
