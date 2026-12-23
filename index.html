@@ -1331,7 +1331,7 @@ function runOut(dt){
  lift=vario=gamma=shift=bar=rollRate=0;load=0
  if(!groundSpeed){running=false;reason='Running landing';state('land')}
 }
-const maxLandingSpeed=8.2
+const maxLandingSpeed=9.6
 
 function landingIssue(){
  if(overWater)return 'Water'
@@ -1381,16 +1381,23 @@ function fly(dt){
  if(bar<.08)flareAge=0
  else flareAge+=dt
  const push=landing*clamp((bar-.08)/.65)*clamp(1-clearance/8)*upright
- const pulse=push*clamp((1.55-flareAge)/.65)
+ const pulse=push*clamp((2.9-flareAge)/.65)
  const target=manual?cmd:min(cmd,(1.42+.78*max(0,bar))/q)
  const peakLift=1.95+.27*pulse
  if(!stalled&&((coefficient>1.83&&target>1.87&&pulse<.08)||(q<.49-.24*pulse&&coefficient>1.58)))stalled=true
  if(stalled&&ias>9.2&&coefficient<.9)stalled=false
  coefficient+=((stalled?.57:clamp(target,.04,peakLift))-coefficient)*(1-exp(-dt*(stalled?3.5:6)))
  load=min(3.8,q*coefficient*(1+.03*cushion))
+ // With legs down, round out toward a shallow descent. Limit excess
+ // lift during the flare without supplying lift below stall speed.
+ const roundOut=landing*clamp((10-clearance)/5)*clamp(bar/.12)*upright**2
+ const limitLoad=max(.55,cos(gamma)+.34*(-.82-speed*sin(gamma)))
+ load-=roundOut*max(0,load-limitLoad)
  const normal=g*load
  const groundEffect=1-.65*cushion
- const drag=g*q*(.039+.041*coefficient**2*groundEffect+(stalled?.17:0)+.115*landing+.11*push+.009*abs(shift))
+ // Upright pilot and flared sail shed speed most strongly on fast approaches.
+ const fast=clamp((ias-8.5)/4)
+ const drag=g*q*(.039+.041*coefficient**2*groundEffect+(stalled?.17:0)+(.085+.115*fast)*landing+(.025+.25*fast)*push+.009*abs(shift))
  // Brief adverse yaw while the wing rolls into a turn.
  const turn=normal*sin(bank)/max(4,speed*cos(gamma),speed*.55)-.105*rollRate
  yaw+=turn*dt
