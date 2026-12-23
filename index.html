@@ -67,41 +67,84 @@ details[open]{min-width:0;max-height:calc(100vh - 40px);max-height:calc(100dvh -
  #brief{max-width:62%;margin:0 auto 5px}
 }
 @media(max-width:420px){summary{font-size:0}summary:after{content:"Settings";font-size:10px}}
-#flare:not([hidden]){
+#landing:not([hidden]){
  display:block;position:fixed;right:var(--right);bottom:var(--bottom);z-index:4;
  color:#192e32;background:#ffc866;min-width:100px;min-height:48px;
  padding:12px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none
 }
-#flare:active{background:#ff854c;transform:scale(.96)}
+#landing:active{background:#ff854c;transform:scale(.96)}
 @media(any-pointer:coarse){
  #touch section:last-child button:first-child{grid-column:1/-1}
  #touch section:last-child{margin-bottom:56px}
  #touch:not([hidden]){z-index:4}
- #flare:not([hidden]){z-index:5}
+ #landing:not([hidden]){z-index:5}
 }
 #cameraTools{display:flex;gap:6px;position:fixed;right:max(20px,var(--right));top:calc(max(20px,var(--top)) + 49px);z-index:4}#cameraTools button{background:#163238cf;color:white;font-size:10px;letter-spacing:.06em;padding:12px 15px;touch-action:manipulation}
 details[open] ~ #cameraTools{display:none}
 @media(max-width:800px),(max-height:540px),(any-pointer:coarse){#cameraTools{right:var(--right);top:calc(var(--top) + 48px)}#cameraTools button{padding:12px 8px}}
 @media(any-pointer:coarse){#cameraTools #view{display:none}}
+html,body{width:100%;height:var(--vh,100dvh);overscroll-behavior:none}
+#padinfo{font-size:12px;line-height:1.6;color:#ffde98}
+#landing[aria-pressed=true]{background:#86e1b3}
+#clearance{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--bottom) + 8px);font:bold 14px monospace;white-space:nowrap;pointer-events:none;background:#102a31cf;padding:7px 10px;border-radius:11px}
+details[open]{height:auto;max-height:calc(var(--vh,100dvh) - var(--top) - var(--bottom) - 16px);width:min(326px,calc(100vw - var(--left) - var(--right)));overflow-y:auto;touch-action:pan-y}
+details[open] label{min-width:0;gap:6px}
+details[open] select{max-width:56%;min-width:0}
+@media(any-pointer:coarse),(max-width:760px),(max-height:520px){
+ #touch:not([hidden]){display:flex;position:fixed;justify-content:space-between;align-items:end;bottom:var(--bottom);pointer-events:none;z-index:4}
+ #touch section{display:grid;grid-template-columns:repeat(2,1fr);gap:4px}
+ #touch section:last-child{margin-bottom:49px}
+ #touch section:last-child button:first-child{grid-column:1/-1}
+ #touch button{background:#102a31bb;color:white;font:600 clamp(9px,2.6vw,11px) system-ui;letter-spacing:0;touch-action:none;min-width:0;width:clamp(42px,15vw,67px);height:44px;padding:0;border-radius:13px}
+ #touch button:active{background:#c95323}
+ #touch section:last-child button:first-child{width:100%}
+ #landing:not([hidden]){font-size:10px;padding:4px;min-width:0;width:calc(2 * clamp(42px,15vw,67px) + 4px);min-height:44px}
+ #cameraTools #view{display:none}
+ #clearance{font-size:11px;padding:6px}
+ #brief{max-width:95%;margin:5px auto}
+ #guide{max-width:86%}
+ header{top:calc(var(--top) + 92px)}
+ header small{font-size:9px}
+ h1{font-size:clamp(30px,11vw,56px);margin:4px}
+}
+@media(max-height:500px){
+ header{top:var(--top)}
+ h1{font-size:clamp(26px,10vh,40px)}
+ #guide{font-size:11px;margin-bottom:2px}
+ #brief{font-size:10px}
+ #touch button{height:36px}
+ #landing:not([hidden]){min-height:36px}
+ #touch section:last-child{margin-bottom:40px}
+}
+@media(max-height:380px),(max-width:360px){
+ #guide,header small{display:none}
+ #clearance{font-size:10px;padding:4px}
+ #hud{font-size:9px;line-height:1.15}
+ #hud b{font-size:11px}
+}
+@media(max-height:500px) and (max-width:500px){header{top:calc(var(--top) + 46px)}#guide{display:none}}
+#hud b.landingSpeed{color:#67ff98}
 </style>
 <header><small>Alder Valley &nbsp; / &nbsp; South Ridge</small><h1>Delta Wing</h1></header>
-<footer><div id="guide">Drag to fly &nbsp; · &nbsp; Left / right to bank <br>Up to dive &nbsp; · &nbsp; Down to pull up</div><div id="brief"></div><button>Space &nbsp; · &nbsp; Launch</button><p>A / D &nbsp; Shift weight &nbsp; | &nbsp; W / S &nbsp; Pull in / Push out &nbsp; | &nbsp; Shift &nbsp; Fine input &nbsp; | &nbsp; F &nbsp; Flare<br>C &nbsp; View &nbsp; | &nbsp; Q / E &nbsp; Look &nbsp; | &nbsp; V &nbsp; Vario &nbsp; | &nbsp; P &nbsp; Pause &nbsp; | &nbsp; R &nbsp; Reset</p></footer>
-<div id="hud" hidden></div>
-<details><summary>⚙ &nbsp; Graphics</summary>
+<footer><div id="guide">Drag to fly &nbsp; · &nbsp; Left / right to bank <br>Up to dive &nbsp; · &nbsp; Down to pull up / flare</div><div id="brief"></div><button>Space &nbsp; · &nbsp; Launch</button><p>A / D &nbsp; Shift weight &nbsp; | &nbsp; W / S &nbsp; Pull in / Push out &nbsp; | &nbsp; Shift &nbsp; Fine input &nbsp; | &nbsp; F &nbsp; Toggle legs<br>C &nbsp; View &nbsp; | &nbsp; Q / E &nbsp; Look &nbsp; | &nbsp; V &nbsp; Vario &nbsp; | &nbsp; P &nbsp; Pause &nbsp; | &nbsp; R &nbsp; Reset</p></footer>
+<div id="clearance" hidden></div><div id="hud" hidden></div>
+<details><summary>Settings</summary>
 <label>Visual quality<select id="quality"><option>Lightweight</option><option>High</option><option>Ultra</option></select></label>
 <label>Resolution<select><option>720p</option><option>1080p</option><option>Native</option><option>1440p</option><option>2160p</option><option>Native × 1.5</option></select></label>
 <label>Terrain<select><option>Low</option><option>Medium</option><option>High</option></select></label>
 <label>Forest density<select><option>Light</option><option>Normal</option><option>Dense</option></select></label>
 <label>Show FPS<input type=checkbox></label><label>Wind sound<input id="wind" type=checkbox checked></label><label>Audio vario<input id="beep" type=checkbox checked></label>
-<label>Pitch<select id="model"><option>Flex wing</option><option>Manual</option></select></label>
-<label>Air<select id="weather"><option>Valley breeze</option><option>Still air</option><option>Active thermals</option></select></label>
+<label>Thermal particles<input id="particles" type="checkbox"></label>
+<div id="padinfo">Gamepad · Left stick to fly, right to look<br>A launch / resume · B legs · X view<br>Y reset · LB fine · Start pause</div>
+<label>Pitch<select id="model"><option>Manual</option><option>Flex wing</option></select></label>
+<label>Air<select id="weather"><option>Valley breeze</option><option>Still air</option><option selected>Active thermals</option></select></label>
 <label>Start on reset<select id="site"><option>South Ridge</option><option>Final approach</option><option>Thermal entry</option></select></label>
 <label>Hook-in mass<select id="mass"><option>85 kg</option><option>70 kg</option><option>105 kg</option></select></label>
 <label>Units<select id="units"><option>Metric</option><option>US</option></select></label>
 <button id="restart" type="button">Reset flight</button><button id="install" hidden>Install Delta Wing</button></details>
 <div id="cameraTools"><button type="button" id="view" title="Switch camera (C)" hidden>View</button><button type="button" id="screen" title="Toggle fullscreen (Enter)" hidden>Fullscreen</button></div>
 <div id="stick" hidden><i></i></div>
-<button id="flare" data-key="KeyF" hidden>Flare</button>
+<button id="landing" data-key="KeyF" hidden>Landing</button>
 <div id="touch" hidden>
 <section><button data-key="KeyP">Pause</button><button data-key="KeyC">View</button>
 <button data-key="KeyA">Left</button><button data-key="KeyD">Right</button></section>
@@ -120,10 +163,12 @@ let tier=quality.selectedIndex
 const options=[...document.querySelectorAll('select')].slice(1,4), [res,terrain,forest]=options
 try{options.forEach((o,i)=>o.selectedIndex=+localStorage['delta'+i]||0)}catch{}
 function resize(){
- cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()
+ const vw=Math.max(1,Math.round(window.visualViewport?.width||innerWidth)),vh=Math.max(1,Math.round(window.visualViewport?.height||innerHeight))
+ document.documentElement.style.setProperty('--vh',vh+'px')
+ cam.aspect=vw/vh;cam.updateProjectionMatrix()
  const scale=res.selectedIndex===5?devicePixelRatio*1.5:min(devicePixelRatio,[720,1080,Infinity,1440,2160][res.selectedIndex]/innerHeight)
  renderer.setPixelRatio(min(scale,5760/innerWidth,3240/innerHeight))
- renderer.setSize(innerWidth,innerHeight)
+ renderer.setSize(vw,vh)
 }
 onresize=resize;resize()
 world.fog=new T.FogExp2(0xf4ecd5,.000177)
@@ -229,10 +274,21 @@ function build(){
  groundMesh.material.map=meadow
  groundMesh.material.color.multiplyScalar(1.1)
  b=batch()
- for(let i=0;i<200;i++){
- let a=i*PI/100,r=7300+rand()*2400,h=1100+rand()*1800
- let p=t=>[r*sin(t),-400,r*cos(t)]
- b.tri(p(a-.18),[r*sin(a),h,r*cos(a)],p(a+.18),0x597589)
+ // Layered foothills with continuous ridge profiles and shared saddles.
+ for(let i=0;i<400;i++)rand()
+ for(let layer=0;layer<3;layer++){
+  function ridgePoint(i,j){
+   const a=i*PI/192,phase=a+layer*1.72
+   const r=7250+layer*2050+j*450+260*sin(phase*7)
+   const crest=1100+layer*510+325*sin(phase*5)+220*cos(phase*11)+110*sin(phase*24)+44*cos(phase*47)
+   const y=-440+(crest+440)*sin(j*PI/5)+100*sin(phase*13+j)*sin(j*PI/5)
+   return [sin(a)*r,y,cos(a)*r-2000]
+  }
+  for(let i=0;i<384;i++)for(let j=0;j<5;j++){
+   const a=ridgePoint(i,j),c=ridgePoint(i+1,j),d=ridgePoint(i,j+1),e=ridgePoint(i+1,j+1)
+   const col=a[1]>2100?0xdeddd1:[0x4c766b,0x577383,0x728795][layer]
+   b.tri(a,c,d,col);b.tri(c,e,d,col)
+  }
  }
  b.finish()
  b=batch()
@@ -272,11 +328,23 @@ water.material.map=surfaceMap(true)
 water.material.map.repeat.set(125,125)
 water.rotation.x=-PI/2;water.position.z=-2000;world.add(water)
 const clouds=new T.Group();world.add(clouds)
-const puff=new T.DodecahedronGeometry(1),white=new T.MeshLambertMaterial({color:0xfffdf2,flatShading:true})
+// Soft alpha falloff around overlapping sunlit wisps.
+const cloudPixels=new Uint8Array(128*128*4)
+for(let i=0;i<128*128;i++){
+ const x=(i%128-63.5)/64,y=(Math.floor(i/128)-63.5)/64
+ const a=clamp(1-x*x-y*y+.064*sin(x*13+y*4)*cos(y*11-x*3))
+ cloudPixels.set([255-32*max(0,-y),251-21*max(0,-y),245,255*a*a],i*4)
+}
+const cloudMap=new T.DataTexture(cloudPixels,128,128)
+cloudMap.magFilter=cloudMap.minFilter=T.LinearFilter;cloudMap.needsUpdate=true
+const vapor=new T.SpriteMaterial({map:cloudMap,transparent:true,opacity:.53,depthWrite:false})
 for(let i=0;i<24;i++){
- const x=rand()*11000-5500,z=rand()*10000-7000,y=1300+rand()*900
- for(let j=-2;j<=2;j++){
- let m=new T.Mesh(puff,white);m.scale.set(240,195-abs(j)*66,170);m.position.set(x+j*170,y,z+rand()*120);clouds.add(m)
+ const x=rand()*11000-5500,z=rand()*10000-7000,y=1140+rand()*800
+ for(let j=-4;j<=4;j++){
+  const m=new T.Sprite(vapor),size=1-abs(j)*.15
+  m.scale.set(600+rand()*310,530*size+rand()*150,1)
+  m.position.set(x+j*144,y+size*91+rand()*68,z+rand()*245)
+  m.userData.detail=j%2!==0;clouds.add(m)
  }
 }
 const wing=new T.Group();world.add(wing)
@@ -303,10 +371,68 @@ function rod(a,b,r,col=0x213341,parent=wing){
 for(let sign of [-1,1]){
  rod([0,.38,0],[sign,-1.8,-.4],.033)
  rod([sign,-1.8,-.4],[sign*3.9,.17,.5],.012)
- rod([0,-1.2,-.45],[sign*.67,-1.65,-.43],.075,0x283c4a,pilot)
+ }
+rod([-1,-1.8,-.4],[1,-1.8,-.4],.04)
+// Joint positions in wing coordinates keep the hands on the control frame.
+const bones=[]
+function limb(r,color){
+ const m=new T.Mesh(new T.CylinderGeometry(r*.88,r,1,8),new T.MeshLambertMaterial({color}))
+ pilot.add(m)
+ const up=new V(0,1,0),v=new V()
+ return (a,b,visible=true)=>{
+  m.visible=visible;if(!visible)return
+  v.subVectors(b,a);m.scale.y=v.length()+r*.6
+  m.position.copy(a).lerp(b,.5);m.quaternion.setFromUnitVectors(up,v.normalize())
+ }
 }
-rod([-1,-1.8,-.4],[1,-1.8,-.4],.04);rod([0,0,0],[0,-1.3,0],.05,0x213341,pilot)
-rod([0,-1.23,-.6],[0,-1.43,1.18],.24,0x213341,pilot);rod([0,-1.1,-.68],[0,-1.1,-.91],.2,0xffb52b,pilot)
+const torso=limb(.206,0x243745),strap=limb(.023,0x15232b)
+const helmet=new T.Mesh(new T.SphereGeometry(.157,14,10),new T.MeshLambertMaterial({color:0xffbf32}))
+pilot.add(helmet)
+for(const side of [-1,1])bones.push({side,arm:limb(.071,0xc95425),fore:limb(.058,0x253748),hand:limb(.072,0x171e25),thigh:limb(.107,0x213346),shin:limb(.08,0x314558),boot:limb(.078,0x191f26)})
+// A sewn pod with a rounded hip, tapered boot and contrasting side seams.
+const pod=new T.Group()
+pilot.add(pod)
+const rings=[[0,-.26],[.21,-.21],[.265,-.04],[.257,.21],[.218,.73],[.165,1.08],[.113,1.19],[0,1.24]]
+const shell=new T.LatheGeometry(rings.map(([r,z])=>new T.Vector2(r,z)),24)
+shell.rotateX(PI/2)
+const shellColors=[]
+for(let i=0;i<shell.attributes.position.count;i++){
+ const z=shell.attributes.position.getZ(i),y=shell.attributes.position.getY(i)
+ const c=new T.Color(z>1.1?0xff8335:abs(y)<.025?0xf9b43c:y>0?0x354f61:0x122432)
+ shellColors.push(c.r,c.g,c.b)
+}
+shell.setAttribute('color',new T.Float32BufferAttribute(shellColors,3))
+pod.add(new T.Mesh(shell,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})))
+function posePilot(){
+ const l=landing,dx=shift*.34,dz=bar*.29
+ const hip=new V(dx,-1.34-l*.08,.31+dz-l*.31)
+ const shoulder=new V(dx,-1.22+l*.41,-.37+dz+l*.25)
+ pod.position.copy(hip)
+ pod.rotation.x=.145-.52*l
+ pod.scale.set(1,.86-.48*l,1-.69*l)
+ torso(hip,shoulder);strap(new V(0,.19,0),hip.clone().lerp(shoulder,.38))
+ helmet.position.copy(shoulder).add(new V(0,.105+.1*l,-.22+.13*l))
+ for(const {side,arm,fore,hand,thigh,shin,boot} of bones){
+  const joint=shoulder.clone().add(new V(side*.17,0,0))
+  // Slide along the base tube first, then up the uprights.
+  const climb=max(0,(l-.36)/.64)*.31
+  const grip=new V(side*(min(1,.57+1.2*l)-climb),-1.8+2.18*climb,-.4+.4*climb)
+  const elbow=joint.clone().lerp(grip,.5).add(new V(side*.13,.045,.21-.1*l))
+  arm(joint,elbow);fore(elbow,grip);hand(grip,grip.clone().add(new V(.07*side,0,0)))
+  const step=running?sin(stride)*side*min(1,groundSpeed/3):0
+  const liftFoot=running?max(0,cos(stride)*side)*.29*min(1,groundSpeed/3):0
+  const pelvis=hip.clone().add(new V(.11*side,0,0))
+  const ankle=pelvis.clone().add(new V(side*.055*l,-.14-.78*l+liftFoot,.92*(1-l)+.43*step))
+  if(running||mode==='land'){
+   const foot=ankle.clone().applyQuaternion(wing.quaternion)
+   foot.y=-2.34+liftFoot
+   ankle.copy(foot).applyQuaternion(wing.quaternion.clone().invert())
+  }
+  const knee=pelvis.clone().lerp(ankle,.5).add(new V(0,-.04*(1-l),-l*(.1+liftFoot*.5)))
+  const out=l>.085
+  thigh(pelvis,knee,out);shin(knee,ankle,out);boot(ankle,ankle.clone().add(new V(0,0,.19-.4*l)),out)
+ }
+}
 rod([0,.22,-1.6],[0,.16,1.32],.029)
 rod([0,.31,0],[0,1.28,.13],.023)
 for(const side of [-1,1]){
@@ -314,11 +440,26 @@ for(const side of [-1,1]){
  rod([side,-1.8,-.4],[0,.3,-1.58],.008)
  rod([side,-1.8,-.4],[0,.16,1.31],.008)
 }
-// Landing strip markers and windsock
-for(const x of [-335,-265])for(const z of [-1450,-1550,-1650]){
- rod([x-3,44.14,z],[x+3,44.14,z],.14,0xfff9dd,world)
+// Wide aiming chevrons stay legible from the ridge.
+const marks=batch(world)
+for(const x of [-341,-259])for(const z of [-1430,-1490,-1550,-1610,-1670]){
+ for(const d of [-1,1]){
+  const a=[x,44.24,z-7],b=[x+10*d,44.24,z+4],c=[x,44.24,z-1],e=[x+10*d,44.24,z+10]
+  marks.tri(a,b,c,0xfff9df);marks.tri(c,b,e,0xfff9df)
+ }
 }
-rod([-350,44,-1550],[-350,51,-1550],.085,0xfffaf0,world)
+const chevrons=marks.finish()
+chevrons.material.dispose()
+chevrons.material=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})
+rod([-358,44,-1550],[-358,58,-1550],.21,0xfffaf0,world)
+// Small ground references for judging speed in the last few metres.
+const turf=batch(world)
+for(let i=0;i<4200;i++){
+ const x=-300+sin(i*831.7)*95,z=-1550+cos(i*17.431)*254
+ const h=.09+.22*(.5+.5*cos(i*35))
+ turf.tri([x-.2,44.02,z],[x+.2,44.02,z],[x+.13,44+h,z+.15],i%3?0x748d3a:0xe1cf71)
+}
+turf.finish()
 const frame=new T.Group()
 cam.add(frame);world.add(cam)
 for(const side of [-1,1]){
@@ -328,8 +469,8 @@ for(const side of [-1,1]){
  rod([side*.42,-.52,-.76],[side*.29,-.6,-.17],.058,0x30455c,frame)
 }
 rod([-.73,-.49,-.86],[.73,-.49,-.86],.021,0x27313b,frame)
-const sock=new T.Group();world.add(sock);sock.position.set(-350,51,-1550)
-for(let i=0;i<5;i++)rod([0,0,i*.58],[0,0,(i+1)*.58],.39-i*.05,i%2?0xffffff:0xff5118,sock)
+const sock=new T.Group();world.add(sock);sock.position.set(-358,58,-1550)
+for(let i=0;i<5;i++)rod([0,0,i*1.45],[0,0,(i+1)*1.45],1.04-i*.125,i%2?0xffffff:0xff5118,sock)
 const shadow=new T.Mesh(fabricGeometry(),new T.MeshBasicMaterial({color:0x14291b,transparent:true,opacity:.32,depthWrite:false,side:T.DoubleSide}))
 function fabricGeometry(){
  const g=wing.children[0].geometry.clone()
@@ -354,7 +495,7 @@ function windSound(){
 $('#wind').onchange=windSound
 let mode,first,yaw,bank,speed,pitch,lift,agl,fps=0
 const model=$('#model'),weather=$('#weather'),site=$('#site'),mass=$('#mass'),units=$('#units')
-let vario,load,ias,windX,windZ,climbAir,look,flare,peak,travel,reason,nextTone=0,stickX=0,stickY=0
+let vario,load,ias,windX,windZ,climbAir,look,landing,peak,travel,reason,nextTone=0,stickX=0,stickY=0
 const surface=renderer.domElement,stick=$('#stick')
 let dragId=null,dragX=0,dragY=0,originX,originY,radius
 function endDrag(){
@@ -382,25 +523,37 @@ surface.onpointermove=e=>{
 surface.onpointerup=surface.onpointercancel=surface.onlostpointercapture=e=>{if(e.pointerId===dragId)endDrag()}
 surface.oncontextmenu=e=>e.preventDefault()
 onresize=()=>{endDrag();resize()}
+window.visualViewport?.addEventListener("resize",onresize)
 $('details').ontoggle=()=>{if($('details').open&&mode==='fly')state('pause')}
+let flareAge=0,contactRate=0,overWater=false
+let legsOut=false,running=false,stride=0,runX=0,runZ=0,padLook=0,padTilt=0,padFine=false
+function setLegs(on){
+ legsOut=on
+ $('#landing').textContent=on?'Legs out':'Landing'
+ $('#landing').setAttribute('aria-pressed',String(on))
+ $('#landing').title=on?'Retract legs':'Extend legs for landing. Pitch up manually to flare.'
+}
+function toggleLegs(){if(mode==='fly'&&!running)setLegs(!legsOut)}
 function state(s){
  if(s!=='fly'){endDrag();keys.clear()}else $('details').open=false
  $('#guide').hidden=s!=='ready'
 
  if(s!=='fly'&&windGain)windGain.gain.setTargetAtTime(0,audio.currentTime,.05)
- mode=s;$("#view").hidden=$("#flare").hidden=$("#touch").hidden=s!=="fly";
- $('#brief').textContent=s==='ready'?['Ridge departure','Landing practice','Thermal entry'][site.selectedIndex]+'   /   '+(model.selectedIndex?'Manual pitch':'Flex wing')+'   /   '+['Valley breeze','Still air','Active thermals'][weather.selectedIndex]:reason+'   '+Math.floor(clock/60)+'m '+Math.floor(clock%60)+'s   /   '+(travel/1000).toFixed(2)+' km   /   Peak '+(peak*3.6).toFixed(0)+' km/h'
+ mode=s;$("#view").hidden=$("#touch").hidden=s!=="fly";$("#landing").hidden=running||s!=="fly"
+ $('#brief').textContent=s==='ready'?['Ridge departure','Landing practice','Thermal entry'][site.selectedIndex]+'   /   '+(model.selectedIndex===0?'Manual pitch':'Flex wing')+'   /   '+['Valley breeze','Still air','Active thermals'][weather.selectedIndex]:reason+'   '+Math.floor(clock/60)+'m '+Math.floor(clock%60)+'s   /   '+(travel/1000).toFixed(2)+' km   /   Peak '+(peak*3.6).toFixed(0)+' km/h'
  header.hidden=s!=='ready';footer.hidden=s==='fly';hud.hidden=s==='ready'&&!$('input').checked
  button.textContent={ready:'Space  ·  Launch',pause:'Space  ·  Resume',land:'Landed  ·  Fly again',water:'Splash  ·  Fly again',edge:'Valley boundary  ·  Restart',rough:'Crashed  ·  Retry'}[s]||''
  if(navigator.maxTouchPoints)button.textContent=button.textContent.replace(/^Space[^A-Za-z]+/,'')
 }
 function reset(){
+ flareAge=contactRate=0;overWater=false
+ setLegs(false);running=false;stride=0
  shift=clock=rollRate=bar=chasePitch=chaseYaw=0;gamma=-.093;coefficient=1;stalled=false
  wing.position.set(0,groundY(0,-150)+22,-150);yaw=bank=pitch=lift=0;speed=13;groundSpeed=11.68;first=false;agl=22
  if(site.selectedIndex===1){wing.position.set(-300,70,-1340);agl=26}
  if(site.selectedIndex===2){wing.position.set(420,510,-750);agl=510-groundY(420,-750)}
- vario=windX=windZ=climbAir=look=flare=travel=0;load=1;reason=''
- speed=model.selectedIndex?13:11.3;peak=ias=speed;groundSpeed=speed
+ vario=windX=windZ=climbAir=look=landing=travel=0;load=1;reason=''
+ speed=model.selectedIndex===0?13:11.3;peak=ias=speed;groundSpeed=speed
  $('header small').textContent='Alder Valley   /   '+['South Ridge','West Meadow','East Spur'][site.selectedIndex]
  keys.clear();state('ready')
 }
@@ -448,6 +601,7 @@ onkeydown=e=>{
  if(e.repeat)return
  keys.add(e.code)
  if(e.code==='Space'||e.code==='KeyP')action()
+ if(e.code==='KeyF')toggleLegs()
  if(e.code==='KeyR')reset()
  if(e.code==='KeyV')$('#beep').checked=!$('#beep').checked
  if(e.code==='KeyC'&&mode==='fly')first=!first
@@ -463,6 +617,82 @@ function groundY(x,z){
 
 // Reduced-order flex wing. SI units, true airspeed, coordinated-turn approximation.
 // Reference geometry 14.4 m2 / 9.6 m. Polar and stability derivatives are estimates.
+const cores=[[420,-940],[-450,-2100],[680,-3300],[-980,-2850]]
+// Shared drift of the lift columns, visible tracers and soaring birds.
+const driftX=(y,t)=>max(0,y-480)*.24+17*sin(t*.046)
+const driftZ=y=>max(0,y-480)*.74
+const flock=new T.Group()
+world.add(flock)
+const plumage=batch(flock)
+for(const k of [-1,1]){
+ const root=[0,0,-.21],wrist=[k*.61,.14,-.19],tip=[k*1.23,.11,.12],aft=[k*.59,.11,.16]
+ plumage.tri(root,wrist,aft,0x432f23)
+ plumage.tri(root,aft,[0,0,.26],0x725646)
+ plumage.tri(wrist,tip,aft,0x251f1e)
+ plumage.tri([0,.07,-.36],[k*.1,0,0],[0,0,.42],0x302820)
+ plumage.tri([0,0,.17],[k*.2,.05,.6],[0,.05,.55],0x382919)
+}
+const hawk=plumage.finish()
+const birds=Array.from({length:16},(_,i)=>{
+ const mesh=i?hawk.clone():hawk
+ if(i)flock.add(mesh)
+ const b={mesh,core:i%cores.length,dir:i%3===0?-1:1,radius:29+7*(i%5),phase:i*2.4}
+ return b
+})
+let birdClock=-1
+function soar(t){
+ flock.visible=weather.selectedIndex!==1
+ if(!flock.visible){birdClock=-1;return}
+ const restart=birdClock<0||t<birdClock
+ const dt=restart?0:t-birdClock
+ birdClock=t
+ if(!restart&&!dt)return
+ for(const [i,b] of birds.entries()){
+  const p=b.mesh.position
+  if(restart){
+   b.core=i%cores.length;b.traveling=false;b.laps=0
+   const y=430+Math.floor(i/4)*66+(i%4)*23
+   p.set(cores[b.core][0]+driftX(y,t)+b.radius*cos(b.phase),y,cores[b.core][1]+driftZ(y)+b.radius*sin(b.phase))
+   b.heading=b.phase+b.dir*PI/2;b.ceiling=y+75+Math.random()*120
+  }
+  const [x,z]=cores[b.core],dx=p.x-x-driftX(p.y,t),dz=p.z-z-driftZ(p.y)
+  const dist=Math.hypot(dx,dz)
+  if(b.traveling&&dist<b.radius*1.35){
+   b.traveling=false;b.ceiling=min(1310,p.y+135+Math.random()*145);b.laps=0
+  }
+  const speed=b.traveling?17:11
+  const desired=Math.atan2(dz,dx)+(b.traveling?PI:b.dir*(PI/2+Math.atan((dist-b.radius)/17)))
+  const error=desired-b.heading
+  const turn=clamp(Math.atan2(sin(error),cos(error))*2,-.8,.8)
+  b.heading+=turn*dt
+  p.x+=cos(b.heading)*speed*dt;p.z+=sin(b.heading)*speed*dt
+  const vz=b.traveling?-1.35:(weather.selectedIndex===2?3.4:1.9)
+  p.y=max(groundY(p.x,p.z)+35,p.y+dt*vz)
+  b.mesh.rotation.set(Math.atan(vz/speed),-PI/2-b.heading,-Math.atan(turn*speed/9.81),'YXZ')
+  if(!b.traveling){
+   b.laps+=abs(turn)*dt
+   if(p.y>=b.ceiling&&b.laps>PI*2){
+    b.core=(b.core+1+Math.floor(Math.random()*(cores.length-1)))%cores.length
+    b.traveling=true
+   }
+  }
+ }
+}
+const motes=new T.BufferGeometry(),dots=new T.BufferAttribute(new Float32Array(4*240*3),3)
+motes.setAttribute('position',dots)
+const thermals=new T.Points(motes,new T.PointsMaterial({color:0xffe38c,map:cloudMap,transparent:true,opacity:.74,size:4.2,depthWrite:false}))
+thermals.frustumCulled=false;world.add(thermals)
+function traceLift(){
+ thermals.visible=$('#particles').checked&&weather.selectedIndex!==1
+ if(!thermals.visible)return
+ for(let i=0;i<dots.count;i++){
+  const [x,z]=cores[i%4],y=90+(i*131.79+clock*(weather.selectedIndex===2?9:6))%1390
+  const h=max(0,y-480),r=(84+.075*y)*(.17+.5*(.5+.5*sin(i*43)))
+  const a=i*2.4+clock*.16
+  dots.setXYZ(i,x+driftX(y,clock)+r*cos(a),y,z+driftZ(y)+r*sin(a))
+ }
+ dots.needsUpdate=true
+}
 function air(p){
  const active=weather.selectedIndex===2
  if(weather.selectedIndex===1){windX=windZ=climbAir=0;return 0}
@@ -475,17 +705,50 @@ function air(p){
  const slope=(height(x,-z-55)-height(x,-z+55))/110
  const cross=(height(x+55,-z)-height(x-55,-z))/110
  climbAir=clamp((windZ*slope+windX*cross)*.8,-1.65,2.7)*exp(-agl/240)+.34*gust
- for(const [cx,cz] of [[420,-940],[-450,-2100],[680,-3300],[-980,-2850]]){
+ for(const [cx,cz] of cores){
   const h=max(0,p.y-480),r=84+.075*p.y
-  const d=((x-cx-h*.24-17*sin(t*.046))**2+(z-cz-h*.74)**2)/(r*r)
+  const d=((x-cx-driftX(p.y,t))**2+(z-cz-driftZ(p.y))**2)/(r*r)
   climbAir+=(active?5.8:3.6)*(1.33*exp(-d)-.33*exp(-d*.25))*clamp((1550-p.y)/400)*clamp(agl/65)
  }
  return gust
 }
+function runOut(dt){
+ const p=wing.position
+ const step=(groundSpeed**2-max(0,groundSpeed-2.7*dt)**2)/5.4
+ p.x+=runX*step;p.z+=runZ*step;travel+=step;stride+=step*2.7
+ groundSpeed=max(0,groundSpeed-2.7*dt)
+ speed=ias=Math.hypot(runX*groundSpeed-windX,runZ*groundSpeed-windZ)
+ const y=groundY(p.x,p.z)
+ for(const side of [-1,-.5,0,.5,1]){
+  const x=p.x+side*4.8*cos(yaw),z=p.z+side*4.8*sin(yaw)
+  for(const ob of obstacles.get(Math.floor(x/32)+1000*Math.floor(z/32))||[]){
+   if(ob.kind==='Roof'?abs(x-ob.x)<6&&abs(z-ob.z)<4:Math.hypot(x-ob.x,z-ob.z)<ob.r){
+    running=false;reason=ob.kind+' strike';return state('rough')
+   }
+  }
+ }
+ if(y<0||abs(y+2.42-p.y)>.38){running=false;reason='Lost footing';state(y<0?'water':'rough');return}
+ p.y=y+2.42;agl=2.42
+ pitch+=dt*4*(.08-pitch);bank*=exp(-6*dt);chasePitch*=exp(-4*dt)
+ lift=vario=gamma=shift=bar=rollRate=0;load=0
+ if(!groundSpeed){running=false;reason='Running landing';state('land')}
+}
+const maxLandingSpeed=8.2
+
+function landingIssue(){
+ if(overWater)return 'Water'
+ if(!legsOut||landing<.75)return 'Legs tucked'
+ if(abs(bank)>.24)return 'Banked touchdown'
+ if(contactRate< -3.1||lift< -3.1)return 'Hard impact'
+ if(groundSpeed>maxLandingSpeed)return 'Fast touchdown'
+ if(stalled&&(agl-1.85-.57*landing>.3||contactRate< -2.8||lift< -2.8))return 'Stalled touchdown'
+ return ''
+}
 function fly(dt){
  const p=wing.position,g=9.81
  clock+=dt
- const t=clock,fine=(keys.has('ShiftLeft')||keys.has('ShiftRight')) ? .32 : 1
+ if(running)return runOut(dt)
+ const t=clock,fine=(padFine||keys.has('ShiftLeft')||keys.has('ShiftRight')) ? .32 : 1
  const roll=clamp((keys.has('KeyD')-keys.has('KeyA'))*fine+stickX+dragX*fine,-1,1)
  const pull=clamp((keys.has('KeyS')-keys.has('KeyW'))*fine+stickY+dragY*fine,-1,1)
  const gust=air(p),rising=climbAir,breeze=windX
@@ -493,7 +756,7 @@ function fly(dt){
  const density=1.225*exp(-max(0,p.y)/9700)
  ias=speed*Math.sqrt(density/1.225)
  const q=.5*density*speed*speed*14.4/(kg*g)
- flare+=((keys.has('KeyF')?1:0)-flare)*(1-exp(-dt*5))
+ landing+=((legsOut?1:0)-landing)*(1-exp(-dt*4))
  bar+=(pull-bar)*(1-exp(-dt*3.6))
  const buffet=clamp((coefficient-1.56)/.32)
  const torque=.21*gust+(weather.selectedIndex===1?0:.075*sin(t*2.7))+buffet*.8*sin(13*t)
@@ -506,21 +769,30 @@ function fly(dt){
  bank=clamp(bank+rollRate*dt,-limit,limit)
  if(abs(bank)>=limit && bank*rollRate>0)rollRate=0
  // Neutral pitch seeks trim through lift coefficient, never a fixed pitch angle.
- const manual=model.selectedIndex===1
+ const manual=model.selectedIndex===0
  const demand=cos(gamma)+bar*(bar>0?1.38:.86)+.025*gust
  // As the wing rolls onto its side, pitch trim cannot arrest the descent.
  const upright=cos(bank)
  const cmd=manual?demand/q:1.32+bar*(bar>0?.88:1.02)-.86*upright*(gamma+.093)*(1-.83*max(0,-bar))+.045*gust
  // Limit rapid changes of incidence when dynamic pressure is high.
- const target=manual?cmd+flare*1.33:min(cmd+flare*1.33,(1.42+.78*max(0,bar)+flare)/q)
-
- if(!stalled&&((coefficient>1.83&&target>1.87)||(q<.49&&coefficient>1.58)))stalled=true
- if(stalled&&ias>9.2&&coefficient<.9&&flare<.35)stalled=false
- coefficient+=((stalled?.57:clamp(target,.04,1.95))-coefficient)*(1-exp(-dt*(stalled?3.5:6)))
- load=min(3.8,q*coefficient)
+ // Pitch alone commands the flare. Legs add drag, never extra lift.
+ const clearance=max(0,agl-1.85-.57*landing)
+ const cushion=exp(-clearance/2.7)*upright**2
+ // A deliberate push-out briefly raises peak lift. Sustained input loses
+ // effectiveness as the wing slows. Drag spends the remaining kinetic energy.
+ if(bar<.08)flareAge=0
+ else flareAge+=dt
+ const push=landing*clamp((bar-.08)/.65)*clamp(1-clearance/8)*upright
+ const pulse=push*clamp((1.55-flareAge)/.65)
+ const target=manual?cmd:min(cmd,(1.42+.78*max(0,bar))/q)
+ const peakLift=1.95+.27*pulse
+ if(!stalled&&((coefficient>1.83&&target>1.87&&pulse<.08)||(q<.49-.24*pulse&&coefficient>1.58)))stalled=true
+ if(stalled&&ias>9.2&&coefficient<.9)stalled=false
+ coefficient+=((stalled?.57:clamp(target,.04,peakLift))-coefficient)*(1-exp(-dt*(stalled?3.5:6)))
+ load=min(3.8,q*coefficient*(1+.03*cushion))
  const normal=g*load
- const groundEffect=1-.33*exp(-max(0,agl-1.85)/2.1)
- const drag=g*q*(.039+.041*coefficient**2*groundEffect+(stalled?.17:0)+.39*flare+.009*abs(shift))
+ const groundEffect=1-.65*cushion
+ const drag=g*q*(.039+.041*coefficient**2*groundEffect+(stalled?.17:0)+.115*landing+.11*push+.009*abs(shift))
  // Brief adverse yaw while the wing rolls into a turn.
  const turn=normal*sin(bank)/max(4,speed*cos(gamma),speed*.55)-.105*rollRate
  yaw+=turn*dt
@@ -538,10 +810,11 @@ function fly(dt){
  chasePitch+=(gamma+.093-chasePitch)*(1-exp(-dt*3.7))
  if(abs(p.x)>4400||p.z>2400||p.z< -6400)return state('edge')
  let floor=groundY(p.x,p.z);agl=p.y-max(0,floor)
+ const feet=1.85+.57*landing
  if(agl<32){
   for(let side of [0,-1,1,-.5,.5]){
    const offset=4.8*side, x=p.x+cos(yaw)*cos(bank)*offset,z=p.z+sin(yaw)*cos(bank)*offset
-   const y=p.y-offset*sin(bank)-(side===0?1.85:0)
+   const y=p.y-offset*sin(bank)-(side===0?feet:0)
    if(side&&y<=max(0,groundY(x,z))){reason='Wingtip strike';return state('rough')}
    for(let ob of obstacles.get(Math.floor(x/32)+1000*Math.floor(z/32))||[]){
     if(y>ob.y+ob.h)continue
@@ -550,23 +823,29 @@ function fly(dt){
    }
   }
  }
- if(agl<1.85){
-  const closure=lift-(groundY(p.x+.1*vx,p.z+.1*vz)-floor)*10
-  p.y+=1.85-agl;agl=1.85
-  reason=abs(bank)>.24?'Banked touchdown':closure< -2.8?'Hard impact':groundSpeed>8?'Fast touchdown':''
-  state(floor<0?'water':reason?'rough':'land')
+ overWater=floor<0
+ contactRate=agl<12?lift-(groundY(p.x+.1*vx,p.z+.1*vz)-floor)*10:lift
+ if(agl<feet){
+  p.y+=feet-agl;agl=feet
+  reason=landingIssue()
+  if(floor<0||reason)return state(floor<0?'water':'rough')
+  running=true;landing=1;stalled=false;runX=vx/max(.01,groundSpeed);runZ=vz/max(.01,groundSpeed)
+  endDrag();keys.clear();$('#landing').hidden=true
+
  }
 }
 function instruments(){
  const us=units.selectedIndex===1,dist=us?3.28084:1,spd=us?2.23694:3.6
  const round=Math.round,heading=(round(yaw*180/PI)%360+360)%360
- const warning=abs(bank)>1.22?'STEEP BANK':ias*3.6>85?'OVERSPEED':stalled?'STALL':coefficient>1.63?'BUFFET':ias*3.6>74?'HIGH SPEED':flare>.2?'FLARE':''
+ const warning=running?'RUNNING':abs(bank)>1.22?'STEEP BANK':ias*3.6>85?'OVERSPEED':stalled?'STALL':coefficient>1.63?'BUFFET':ias*3.6>74?'HIGH SPEED':legsOut?'LEGS OUT':''
  const bearing=(Math.atan2(-300-wing.position.x,1550+wing.position.z)*180/PI-heading+540)%360-180
  const range=Math.hypot(wing.position.x+300,wing.position.z+1550)
- const compact=innerWidth<760||innerHeight<520
+ const gs=(mode==='fly'&&(running||(agl-1.85-.57*landing<=1.2&&contactRate<=.3&&!landingIssue()))?'<b class="landingSpeed">':'<b>')+round(groundSpeed*spd)+'</b> GS'
+ const compact=innerWidth<900||innerHeight<590
  if(compact&&mode!=='ready'){
   hud.innerHTML=[
-   '<b>'+round(ias*spd)+'</b> '+(us?'mph':'km/h')+'   <b>'+round(agl*dist)+'</b> '+(us?'ft':'m')+' AGL',
+   '<b>'+round(ias*spd)+'</b> IAS  '+gs+' '+(us?'mph':'km/h'),
+   '<b>'+round(agl*dist)+'</b> '+(us?'ft':'m')+' AGL',
    (vario>=0?'+':'')+(us?round(vario*197):vario.toFixed(1))+(us?' fpm':' m/s')+'   BANK '+round(bank*180/PI)+'°',
    'LZ '+round(range*dist)+(us?'ft':'m')+' '+(bearing<0?'L':'R')+round(abs(bearing))+'°',
    '<strong>'+warning+'</strong>'+($('input').checked?' '+fps+' FPS':'')
@@ -574,7 +853,7 @@ function instruments(){
   return
  }
  hud.innerHTML=mode==='ready'?fps+' FPS':[
-  '<b>'+round(ias*spd)+'</b> IAS   <b>'+round(groundSpeed*spd)+'</b> GS  '+(us?'mph':'km/h'),
+  '<b>'+round(ias*spd)+'</b> IAS   '+gs+'  '+(us?'mph':'km/h'),
   '<b>'+round(agl*dist)+'</b> AGL  '+round(wing.position.y*dist)+' MSL '+(us?'ft':'m'),
   '<b>'+(vario>=0?'+':'')+(us?round(vario*197):vario.toFixed(1))+'</b> '+(us?'ft/min':'m/s')+'   '+load.toFixed(1)+' g',
   'TAS '+round(speed*spd)+'   PATH '+round(gamma*180/PI)+'°',
@@ -629,7 +908,7 @@ const afternoon=new T.ShaderMaterial({
   gl_FragColor=vec4(c,1.);
  }`
 })
-let cumulus
+
 const decor=new T.Group(),simpleWater=water.material
 world.add(decor,sun.target)
 const seconds={value:0},drift={value:new T.Vector2()}
@@ -658,6 +937,18 @@ const detailWater=new T.ShaderMaterial({
   #include <colorspace_fragment>
  }`
 })
+function ultraGround(shader){
+ detailedGround(shader)
+ shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`
+ #include <color_fragment>
+ vec2 valleyUV=groundPos.xz*.0028;
+ vec2 warp=vec2(sin(valleyUV.y*7.),cos(valleyUV.x*8.))*.07;
+ vec3 variation=texture2D(map,valleyUV+warp).rgb;
+ vec3 grain=texture2D(map,mat2(.8,.6,-.6,.8)*groundPos.xz*.163).rgb;
+ diffuseColor.rgb*=mix(vec3(1.),variation*1.16,.42);
+ diffuseColor.rgb*=mix(vec3(1.),grain*1.13,1.-smoothstep(20.,260.,length(cameraPosition-groundPos)));
+ `)
+}
 function detailedGround(shader){
  shader.uniforms.drift=drift
  shader.vertexShader='varying vec3 groundPos;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n groundPos=position;')
@@ -679,24 +970,12 @@ function detailedGround(shader){
 const plainGround=()=>{}
 function populate(){
  const woods=[],village=[]
- const lobes=tier===2?11:5
- const sphere=new T.IcosahedronGeometry(1,tier===2?2:1)
- const material=new T.MeshLambertMaterial({flatShading:true})
- cumulus=new T.InstancedMesh(sphere,material,clouds.children.length*lobes)
- const puffTransform=new T.Object3D(),puffColor=new T.Color()
- clouds.children.forEach((base,j)=>{
-  for(let i=0;i<lobes;i++){
-   const n=j*lobes+i,k=i===0?1:.26+.32*(.5+.5*sin(n*741.33))
-   puffTransform.position.copy(base.position)
-   if(i)puffTransform.position.add(new V(182*cos(n*2.4),base.scale.y*(.23+.52*sin(n*3.8)),138*sin(n*2.4)))
-   puffTransform.scale.copy(base.scale).multiplyScalar(k)
-   puffTransform.updateMatrix()
-   cumulus.setMatrixAt(n,puffTransform.matrix)
-   cumulus.setColorAt(n,puffColor.set(i===0?0xfffaf1:0xfffdf7))
+ for(const cell of obstacles.values()){
+  for(const ob of cell){
+   if(ob.kind==='Tree')woods.push(ob)
+   else if(ob.kind==='Roof')village.push(ob)
   }
- })
- decor.add(cumulus)
- for(const cell of obstacles.values())for(const ob of cell)(ob.kind==='Tree'?woods:village).push(ob)
+ }
  const dummy=new T.Object3D(),color=new T.Color()
  function instances(geometry,count,place,cast=true){
   const mat=new T.MeshLambertMaterial({flatShading:true})
@@ -706,7 +985,7 @@ function populate(){
    dummy.position.set(x,y,z);dummy.rotation.set(0,angle,0);dummy.scale.set(w,h,d)
    dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);mesh.setColorAt(i,color.set(col))
   }
-  mesh.castShadow=cast;mesh.receiveShadow=true;decor.add(mesh)
+  mesh.castShadow=cast;mesh.receiveShadow=true;decor.add(mesh);return mesh
  }
  instances(new T.CylinderGeometry(.65,1,1,5,1,true),woods.length,i=>{
   const {x,y,z,r,h}=woods[i];return [x,y+h*.12,z,r*.095,h*.53,r*.095,0x654831]
@@ -716,7 +995,7 @@ function populate(){
   const j=Math.floor(i/layers),k=i%layers/(layers-1),{x,y,z,r,h}=woods[j]
   const w=r*(1-.58*k),len=h*(.54-.19*k)
   return [x,y+h*(.64+.36*k)-len*.5,z,w,len,w,(k>.6?[0x327451,0x538941,0x377a66,0x488355]:[0x235842,0x366538,0x1f5849,0x28563a])[j%4],j*2.4+k]
- })
+ }).name='canopies'
  const parts=[[3.6,6.4,1,.83,2.7,.84,0x995a41],[3.6,7.8,1,1.05,.24,1,0x614035]]
  for(let side of [-1,1]){
   parts.push([0,1,side*4.04,1.35,2.4,.12,0x614339])
@@ -730,18 +1009,52 @@ function populate(){
   return [o.x+x,o.y+y,o.z+z,...rest]
  })
 }
+// Average lighting and biome colors across every shared terrain vertex.
+// Keep the original triangle positions so flight collisions remain exact.
+function blendTerrain(mesh,enabled){
+ const g=mesh.geometry,a=g.attributes
+ if(!g.userData.base)g.userData.base={normal:a.normal,color:a.color}
+ const base=g.userData.base
+ if(enabled&&!g.userData.blend){
+  const n=Math.round(Math.sqrt(a.position.count/6)),step=9000/n
+  const weights=new Float32Array((n+1)**2*7),ids=new Uint32Array(a.position.count)
+  const normal=base.normal.clone(),color=base.color.clone()
+  for(let i=0;i<ids.length;i++){
+   const id=7*(Math.round((a.position.getX(i)+4500)/step)+(n+1)*Math.round((2500-a.position.getZ(i))/step))
+   ids[i]=id
+   for(let k=0;k<3;k++){
+    weights[id+k]+=base.normal.array[3*i+k]
+    weights[id+3+k]+=base.color.array[3*i+k]
+   }
+   weights[id+6]++
+  }
+  for(let i=0;i<ids.length;i++){
+   const j=ids[i],len=Math.hypot(weights[j],weights[j+1],weights[j+2])||1
+   for(let k=0;k<3;k++){
+    normal.array[3*i+k]=weights[j+k]/len
+    color.array[3*i+k]=weights[j+3+k]/weights[j+6]
+   }
+  }
+  g.userData.blend={normal,color}
+ }
+ const source=enabled?g.userData.blend:base
+ for(const key of ['normal','color'])g.setAttribute(key,source[key])
+ mesh.material.flatShading=!enabled
+}
 function applyGraphics(){
+ blendTerrain(landscape,tier===2)
  for(const m of [...decor.children]){decor.remove(m);m.dispose();m.geometry.dispose();m.material.dispose()}
- clouds.visible=trees.visible=!tier
+ trees.visible=true
+ for(const m of clouds.children)m.visible=!!tier||!m.userData.detail
  sky.material=tier?afternoon:originalSky
  water.material=tier?detailWater:simpleWater
  world.fog.density=[.000177,.000148,.000129][tier]
  meadow.anisotropy=tier?min(tier*8,renderer.capabilities.getMaxAnisotropy()):1
  meadow.needsUpdate=true
- landscape.material.onBeforeCompile=tier?detailedGround:plainGround
+ landscape.material.onBeforeCompile=tier===2?ultraGround:tier?detailedGround:plainGround
  landscape.material.needsUpdate=true
  landscape.receiveShadow=houses.receiveShadow=houses.castShadow=!!tier
- wing.traverse(m=>{if(m.isMesh)m.castShadow=true})
+ wing.traverse(m=>{if(m.isMesh)m.castShadow=false})
  sun.castShadow=renderer.shadowMap.enabled=!!tier
  renderer.shadowMap.type=T.PCFSoftShadowMap
  const sh=sun.shadow,size=min(renderer.capabilities.maxTextureSize||4096,tier===2?4096:2048)
@@ -749,7 +1062,11 @@ function applyGraphics(){
  sh.mapSize.set(size,size);sh.normalBias=.12;sh.bias=-.00007
  Object.assign(sh.camera,{left:-390,right:390,top:390,bottom:-390,near:1,far:3200})
  sh.camera.updateProjectionMatrix()
- if(tier)populate()
+ if(tier){
+  populate()
+  // Keep the simple forest until replacement canopies are populated.
+  trees.visible=!decor.getObjectByName('canopies')?.count
+ }
 }
 quality.onchange=()=>{
  tier=quality.selectedIndex
@@ -758,19 +1075,38 @@ quality.onchange=()=>{
  resize();applyGraphics();quality.blur()
 }
 applyGraphics()
+let lastPad=-1,buttons=[]
+function pollPad(){
+ let pad
+ try{pad=Array.from(navigator.getGamepads?.()||[]).find(p=>p&&p.connected!==false)}catch{}
+ if(!pad){
+  if(lastPad!==-1&&mode==='fly')state('pause')
+  lastPad=-1;buttons=[];stickX=stickY=padLook=padTilt=0;padFine=false;return
+ }
+ const axis=v=>abs(v)>.12?Math.sign(v)*clamp((abs(v)-.12)/.88)**1.4:0
+ if(lastPad!==pad.index){buttons=[];lastPad=pad.index}
+ const down=i=>!!pad.buttons[i]?.pressed,hit=i=>down(i)&&!buttons[i]
+ padFine=down(4)
+ stickX=axis(pad.axes[0])*(padFine?.32:1);stickY=axis(pad.axes[1])*(padFine?.32:1)
+ padLook=axis(pad.axes[2]);padTilt=axis(pad.axes[3])
+ if(hit(3))reset()
+ else if(hit(9)||hit(0)&&mode!=='fly')action()
+ else if(mode==='fly'){
+  if(hit(1))toggleLegs()
+  if(hit(2))first=!first
+ }
+ buttons=Array.from(pad.buttons,b=>b.pressed)
+}
 function draw(now){
  let dt=clamp((now-prev)/1000,0,.5);prev=now
  count++;if(now-start>700){fps=Math.round(count*1000/(now-start));count=0;start=now}
- let pad
- try{pad=navigator.getGamepads?.()[0]}catch{}
- const axis=v=>abs(v)>.09?Math.sign(v)*(abs(v)-.09)/.91:0
- stickX=pad?axis(pad.axes[0]):0;stickY=pad?axis(pad.axes[1]):0
+ pollPad()
  if(mode==='fly'){clouds.position.x+=dt*windX;clouds.position.z+=dt*windZ;while(dt>0&&mode==='fly'){fly(min(dt,.016));dt-=.016}}
  wing.rotation.set(pitch,-yaw,-bank,'YXZ')
- pilot.rotation.z=.32*shift+.08*rollRate;pilot.rotation.x=-.21*bar
+ posePilot()
  wing.visible=!first
  frame.visible=first&&abs(look)<.65
- frame.position.set(-.33*shift,.045*bar,-.19*bar-.13*flare)
+ frame.position.set(-.33*shift,.045*bar,-.19*bar-.13*landing)
  frame.rotation.y=look
  const p=wing.position,angle=first?yaw:chaseYaw,tilt=first?pitch-.105:-.25+chasePitch*.72
  const low=clamp(1-agl/80),back=max(12-2.5*low,8.9/cam.aspect),above=4.7-2.65*low
@@ -778,8 +1114,8 @@ function draw(now){
  cam.position.copy(p).addScaledVector(new V(sin(angle),0,-cos(angle)),distance)
  cam.position.y+=first?-1.1:above*cos(chasePitch*.72)-back*sin(chasePitch*.72)
  cam.position.y=max(cam.position.y,groundY(cam.position.x,cam.position.z)+1)
- look+=((keys.has('KeyE')-keys.has('KeyQ'))*1.21-look)*(1-exp(-dt*6))
- cam.rotation.set(tilt,-angle-look,-bank*(first?.91:.32),'YXZ')
+ look+=((clamp(keys.has('KeyE')-keys.has('KeyQ')+padLook,-1,1))*1.21-look)*(1-exp(-dt*6))
+ cam.rotation.set(tilt-padTilt*.68,-angle-look,-bank*(first?.91:.32),'YXZ')
  const fov=first?79:64+low*6+clamp((speed-13)*1.05,-4,14)
  if(abs(cam.fov-fov)>.05){cam.fov=fov;cam.updateProjectionMatrix()}
  if(audio&&mode==='fly'){
@@ -787,23 +1123,33 @@ function draw(now){
    filter.frequency.setTargetAtTime(360+1550*rush+90*sin(clock*3),audio.currentTime,.09)
    windGain.gain.setTargetAtTime($('#wind').checked?.04+.32*rush*rush:0,audio.currentTime,.08)
  }
+ soar(clock)
+ traceLift()
  sky.position.copy(cam.position)
+ sock.scale.setScalar(clamp(cam.position.distanceTo(sock.position)/400,1,3))
  sock.rotation.set(weather.selectedIndex===1?1.5:.22+.05*sin(clock*4),Math.atan2(windX,windZ),0,'YXZ')
  if(tier){
-  cumulus.position.copy(clouds.position)
+
   seconds.value=clock
   drift.value.set(clouds.position.x,clouds.position.z)
   const snap=780/sun.shadow.mapSize.x
   sun.target.position.set(Math.round(p.x/snap)*snap,Math.round(groundY(p.x,p.z)/snap)*snap,Math.round(p.z/snap)*snap)
   sun.position.copy(sun.target.position).addScaledVector(sunDirection,1450)
  }else{sun.target.position.set(0,0,0);sun.position.set(-6,8,-3)}
- shadow.visible=!tier&&agl<85&&groundY(p.x,p.z)>0
+ shadow.visible=agl<145
  if(shadow.visible){
-  shadow.position.set(p.x,groundY(p.x,p.z)+.18,p.z)
-  const slopeX=(groundY(p.x+2,p.z)-groundY(p.x-2,p.z))/4
-  const slopeZ=(groundY(p.x,p.z+2)-groundY(p.x,p.z-2))/4
+  shadow.position.set(p.x,max(0,groundY(p.x,p.z))+.12,p.z)
+  const slopeX=groundY(p.x,p.z)<0?0:(groundY(p.x+2,p.z)-groundY(p.x-2,p.z))/4
+  const slopeZ=groundY(p.x,p.z)<0?0:(groundY(p.x,p.z+2)-groundY(p.x,p.z-2))/4
   shadow.quaternion.setFromUnitVectors(new V(0,1,0),new V(-slopeX,1,-slopeZ).normalize())
-  shadow.rotateY(-yaw);shadow.scale.x=cos(bank);shadow.material.opacity=.41*(1-agl/85)
+  shadow.rotateY(-yaw);shadow.scale.x=cos(bank);shadow.material.opacity=.82*(1-agl/145)
+ }
+ const gauge=$('#clearance')
+ gauge.hidden=mode!=='fly'||agl>25
+ if(!gauge.hidden){
+  const gap=max(0,agl-1.85-.57*landing)
+  gauge.textContent=running?'RUN '+Math.round(groundSpeed*(units.selectedIndex?2.23694:3.6))+(units.selectedIndex?' mph':' km/h'):(gap*(units.selectedIndex?3.28084:1)).toFixed(1)+(units.selectedIndex?' ft':' m')+' clear'
+  gauge.style.color=gap<3?'#ffcd73':'#fff'
  }
  if(!hud.hidden)instruments()
  tone()
@@ -812,12 +1158,13 @@ function draw(now){
 requestAnimationFrame(draw)
 </script>
 <script>
-for(const el of document.querySelectorAll('#touch button, #flare')){
+for(const el of document.querySelectorAll('#touch button, #landing')){
  const code=el.dataset.key
  el.onpointerdown=e=>{
   e.preventDefault()
   el.setPointerCapture(e.pointerId)
-  if(code==='KeyC')first=!first
+  if(code==='KeyF')toggleLegs()
+  else if(code==='KeyC')first=!first
   else if(code==='KeyP'){keys.clear();action()}
   else keys.add(code)
  }
